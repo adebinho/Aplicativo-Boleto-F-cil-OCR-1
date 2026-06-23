@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Leitor local de boletos e XML de NF-e com OCR, organização de campos e resumo consolidado."
+    />
+    <title>Resumo Fácil — Boletos e NF-e</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Resumo Fácil - início">
+        <span class="brand-mark" aria-hidden="true">RF</span>
+        <span>
+          <strong>Resumo Fácil</strong>
+          <small>Boletos &amp; NF-e</small>
+        </span>
+      </a>
+      <div class="privacy-pill" title="Seus documentos não são enviados para um servidor">
+        <span aria-hidden="true">●</span> Processamento local
+      </div>
+    </header>
+
+    <main id="inicio" class="page-shell">
+      <section class="hero">
+        <p class="eyebrow">Organize sem redigitar</p>
+        <h1>Do documento bagunçado<br />ao resumo que faz sentido.</h1>
+        <p class="hero-copy">
+          Cole uma captura ou envie boleto, PDF, texto e XML de NF-e. Confira a prévia,
+          extraia os dados e consolide tudo em poucos cliques.
+        </p>
+        <div class="steps" aria-label="Etapas do processo">
+          <span><b>1</b> Adicione</span>
+          <i></i>
+          <span><b>2</b> Converta</span>
+          <i></i>
+          <span><b>3</b> Resuma</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Área de conversão">
+        <article class="panel input-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="step-label">ETAPA 1</span>
+              <h2>Adicionar documento</h2>
+            </div>
+            <button id="clearCurrentBtn" class="text-button" type="button" hidden>Limpar</button>
+          </div>
+
+          <div
+            id="dropZone"
+            class="drop-zone"
+            tabindex="0"
+            role="button"
+            aria-label="Cole ou selecione um documento"
+          >
+            <input
+              id="fileInput"
+              type="file"
+              accept="image/*,.pdf,.xml,text/xml,application/xml,.txt,text/plain"
+              hidden
+            />
+            <div id="dropPrompt" class="drop-prompt">
+              <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+                </svg>
+              </div>
+              <strong>Arraste o arquivo ou clique para escolher</strong>
+              <span>Você também pode copiar a imagem e pressionar <kbd>Ctrl</kbd> + <kbd>V</kbd></span>
+              <small>JPG, PNG, WEBP, PDF, TXT ou XML de NF-e</small>
+            </div>
+
+            <div id="previewArea" class="preview-area" hidden>
+              <img id="imagePreview" alt="Prévia do documento selecionado" hidden />
+              <canvas id="pdfCanvas" hidden></canvas>
+              <pre id="textPreview" hidden></pre>
+              <div class="file-badge">
+                <span id="fileTypeBadge">ARQUIVO</span>
+                <strong id="fileName">documento</strong>
+              </div>
+            </div>
+          </div>
+
+          <label class="manual-label" for="rawText">
+            Ou cole o texto do boleto
+            <span>opcional</span>
+          </label>
+          <textarea
+            id="rawText"
+            rows="6"
+            placeholder="Cole aqui o texto ou a linha digitável do boleto…"
+          ></textarea>
+
+          <div id="progressWrap" class="progress-wrap" hidden aria-live="polite">
+            <div class="progress-copy">
+              <span id="progressLabel">Preparando leitura…</span>
+              <strong id="progressPercent">0%</strong>
+            </div>
+            <div class="progress-track"><span id="progressBar"></span></div>
+          </div>
+
+          <button id="convertBtn" class="primary-button" type="button">
+            <span class="button-icon" aria-hidden="true">✦</span>
+            Ler e organizar
+          </button>
+          <p id="statusMessage" class="status-message" role="status"></p>
+        </article>
+
+        <article class="panel result-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="step-label">ETAPA 2</span>
+              <h2>Documentos organizados</h2>
+            </div>
+            <span id="documentCount" class="count-badge">0 itens</span>
+          </div>
+
+          <div id="emptyState" class="empty-state">
+            <div aria-hidden="true">⌁</div>
+            <strong>Os dados aparecerão aqui</strong>
+            <p>Adicione um documento e clique em “Ler e organizar”.</p>
+          </div>
+
+          <div id="documentList" class="document-list" aria-live="polite"></div>
+
+          <div class="summary-actions">
+            <button id="summarizeBtn" class="secondary-button" type="button" disabled>
+              Resumir tudo
+            </button>
+            <button id="clearAllBtn" class="icon-button" type="button" title="Apagar todos" disabled>
+              Limpar lista
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <section id="summarySection" class="summary-section" hidden>
+        <div class="summary-header">
+          <div>
+            <span class="step-label light">ETAPA 3</span>
+            <h2>Resumo consolidado</h2>
+          </div>
+          <div class="summary-header-actions">
+            <button id="copySummaryBtn" class="ghost-button" type="button">Copiar</button>
+            <button id="downloadSummaryBtn" class="ghost-button" type="button">Baixar TXT</button>
+          </div>
+        </div>
+        <div id="summaryStats" class="summary-stats"></div>
+        <pre id="summaryOutput" class="summary-output"></pre>
+      </section>
+
+      <p class="disclaimer">
+        Confira os campos antes de pagar. A leitura automática pode confundir caracteres em imagens
+        desfocadas, cortadas ou com baixa resolução.
+      </p>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

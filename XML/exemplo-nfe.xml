@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe35260612345678000190550010000001231123456789" versao="4.00">
+      <ide>
+        <cUF>35</cUF>
+        <natOp>Venda de mercadoria</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>123</nNF>
+        <dhEmi>2026-06-22T10:30:00-03:00</dhEmi>
+      </ide>
+      <emit>
+        <CNPJ>12345678000190</CNPJ>
+        <xNome>Empresa Exemplo Ltda.</xNome>
+      </emit>
+      <dest>
+        <CPF>12345678909</CPF>
+        <xNome>Cliente de Exemplo</xNome>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>001</cProd>
+          <xProd>Produto de demonstração</xProd>
+          <uCom>UN</uCom>
+          <qCom>2.0000</qCom>
+          <vUnCom>49.95</vUnCom>
+          <vProd>99.90</vProd>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vProd>99.90</vProd>
+          <vNF>99.90</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe>
+    <infProt>
+      <chNFe>35260612345678000190550010000001231123456789</chNFe>
+    </infProt>
+  </protNFe>
+</nfeProc>
